@@ -348,6 +348,11 @@ pub enum Statement {
     /// Example: `some_label:`
     Label(String),
 
+    /// A block scope of statements that will be unconditionally executed
+    ///
+    /// Example: `{ ... }`
+    Block(Block),
+
     /// An if statement with optional else and else if branches
     ///
     /// Example: `if (condition) { ... } else if (another) { ... } else { ... }`
@@ -483,6 +488,10 @@ impl Format for Statement {
             Continue => writeln!(fmt, "continue;"),
             GoTo(s) => writeln!(fmt, "goto {s};"),
             Label(s) => writeln!(fmt, "{s}:"),
+            Block(b) => {
+                fmt.block(|fmt| b.format(fmt))?;
+                writeln!(fmt)
+            }
             If(i) => i.format(fmt),
             Switch(s) => s.format(fmt),
             While(w) => w.format(fmt),
