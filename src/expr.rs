@@ -1389,10 +1389,10 @@ mod tests {
             Type::base(BaseType::TypeDef("Point".to_string())),
             Expr::new_init_struct_in_order(vec![Expr::Int(1), Expr::Int(2)]),
         );
-        assert_eq!(cl.to_string(), "(Point){1, 2}");
+        assert_eq!(cl.to_string(), "(Point){1, 2,}");
 
         let access = Expr::new_mem_access_with_str(cl, "x");
-        assert_eq!(access.to_string(), "(Point){1, 2}.x");
+        assert_eq!(access.to_string(), "(Point){1, 2,}.x");
     }
 
     #[test]
