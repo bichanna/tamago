@@ -1028,7 +1028,12 @@ impl Format for Expr {
                 write!(fmt, "(")?;
                 t.format(fmt)?;
                 write!(fmt, ")")?;
-                init.format(fmt)
+                // add a comma before the final `}` of a compound literal to make formatters behave
+                let init = init.to_string();
+                match init.strip_suffix('}') {
+                    Some(body) if !body.ends_with('{') => write!(fmt, "{body},}}"),
+                    _ => write!(fmt, "{init}"),
+                }
             }
             IntLit {
                 value,
@@ -1384,10 +1389,10 @@ mod tests {
             Type::base(BaseType::TypeDef("Point".to_string())),
             Expr::new_init_struct_in_order(vec![Expr::Int(1), Expr::Int(2)]),
         );
-        assert_eq!(cl.to_string(), "(Point){1, 2}");
+        assert_eq!(cl.to_string(), "(Point){1, 2,}");
 
         let access = Expr::new_mem_access_with_str(cl, "x");
-        assert_eq!(access.to_string(), "(Point){1, 2}.x");
+        assert_eq!(access.to_string(), "(Point){1, 2,}.x");
     }
 
     #[test]
