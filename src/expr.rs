@@ -1028,7 +1028,12 @@ impl Format for Expr {
                 write!(fmt, "(")?;
                 t.format(fmt)?;
                 write!(fmt, ")")?;
-                init.format(fmt)
+                // add a comma before the final `}` of a compound literal to make formatters behave
+                let init = init.to_string();
+                match init.strip_suffix('}') {
+                    Some(body) if !body.ends_with('{') => write!(fmt, "{body},}}"),
+                    _ => write!(fmt, "{init}"),
+                }
             }
             IntLit {
                 value,
